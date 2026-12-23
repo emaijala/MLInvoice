@@ -1209,6 +1209,7 @@ EOF;
     break;
 
 case 'invoice_row':
+    $levelsAllowed[] = ROLE_READONLY;
     $strTable = '{prefix}invoice_row';
     $strParentKey = 'invoice_id';
 

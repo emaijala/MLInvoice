@@ -728,7 +728,7 @@ function createJSONList(
  * @param array  $query    Query terms
  * @param int    $searchId Search ID
  *
- * @return QueryBuilder
+ * @return array
  */
 function createListQuery($strFunc, $strList, $startRow, $rowCount, $sort,
     $filter, array $query, ?int $searchId = null
