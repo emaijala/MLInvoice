@@ -10,7 +10,7 @@
     "license": "GPL-2.0",
     "config": {
         "platform": {
-            "php": "8.1"
+            "php": "8.2"
         },
         "allow-plugins": {
             "codeception/c3": false
@@ -27,26 +27,26 @@
         }
     },
     "require": {
-        "php": ">=8.1",
-        "composer/semver": "3.4.4",
-        "components/jquery": "3.7.1",
-        "doctrine/dbal": "3.10.5",
-        "guzzlehttp/guzzle": "7.15.2",
+        "php": ">=8.2",
+        "composer/semver": "3.6.2",
+        "components/jquery": "v3.7.1",
+        "doctrine/dbal": "3.10.7",
+        "guzzlehttp/guzzle": "7.19.1",
         "michelf/php-markdown": "2.0.0",
-        "phpseclib/phpseclib": "3.0.57",
-        "ramsey/uuid": "4.9.2",
-        "setasign/fpdi": "2.6.7",
-        "symfony/amazon-mailer": "6.4.24",
+        "phpseclib/phpseclib": "3.0.60",
+        "ramsey/uuid": "4.10.0",
+        "setasign/fpdi": "2.6.12",
+        "symfony/amazon-mailer": "6.4.53",
         "symfony/google-mailer": "6.4.13",
-        "symfony/mailchimp-mailer": "6.4.24",
-        "symfony/mailer": "6.4.40",
-        "symfony/mailgun-mailer": "6.4.24",
-        "tecnickcom/tcpdf": "6.11.3",
-        "twbs/bootstrap": "5.3.8"
+        "symfony/mailchimp-mailer": "6.4.53",
+        "symfony/mailer": "6.4.53",
+        "symfony/mailgun-mailer": "6.4.53",
+        "tecnickcom/tcpdf": "7.0.35",
+        "twbs/bootstrap": "5.3.9"
     },
     "require-dev": {
         "behat/mink": "1.13.0",
-        "dmore/chrome-mink-driver": "2.10.0",
+        "dmore/chrome-mink-driver": "2.11.4",
         "friendsofphp/php-cs-fixer": "3.95.5",
         "phing/phing": "3.1.2",
         "phpunit/phpunit": "10.5.63",
@@ -61,13 +61,17 @@
         "post-install-cmd": [
             "cp htaccess-vendor vendor/.htaccess",
             "mkdir -p node_modules; cp htaccess-vendor node_modules/.htaccess",
-            "[ $COMPOSER_DEV_MODE -eq 0 ] || cp vendor/codeception/c3/c3.php ."
+            "[ $COMPOSER_DEV_MODE -eq 0 ] || cp vendor/codeception/c3/c3.php .",
+            "@tc-lib-pdf-fonts"
         ],
         "post-update-cmd": [
             "@post-install-cmd"
         ],
         "qa": [
             "vendor/bin/phing qa"
+        ],
+        "tc-lib-pdf-fonts": [
+            "@php vendor/tecnickcom/tc-lib-pdf-font/util/build_fonts.php"
         ]
     }
 }
