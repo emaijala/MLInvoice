@@ -1,0 +1,48 @@
+[data-bs-theme=dark] {
+    .CodeMirror,
+    .editor-toolbar,
+    .editor-preview {
+        background: var(--#{$prefix}body-bg);
+        color: var(--#{$prefix}body-color);
+        border-color: var(--#{$prefix}border-color);
+    }
+
+    .CodeMirror-cursor {
+        border-left-color: var(--#{$prefix}body-color);
+    }
+
+    .editor-toolbar {
+        &.fullscreen::before,
+        &.fullscreen::after {
+            background: none;
+        }
+        button {
+            color: var(--#{$prefix}body-color);
+        }
+        button:hover,
+        button.active {
+            background: var(--#{$prefix}tertiary-bg);
+            border-color: var(--#{$prefix}border-color);
+        }
+    }
+    .editor-preview pre {
+        background: var(--#{$prefix}tertiary-bg);
+        border-color: var(--#{$prefix}border-color);
+    }
+
+    .CodeMirror-selected,
+    .CodeMirror-focused .CodeMirror-selected {
+        background: var(--#{$prefix}primary-text-emphasis);
+    }
+
+    .CodeMirror {
+        .cm-header,
+        .cm-link,
+        .cm-variable-2 {
+            color: var(--#{$prefix}link-color);
+        }
+        .cm-quote {
+            color: var(--#{$prefix}success-text-emphasis);
+        }
+    }
+}
