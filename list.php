@@ -934,6 +934,7 @@ function getFilterExpressions(QueryBuilder $qb, array $searchFields, string $ter
 {
     $leftAnchored = !getSetting('dynamic_select_search_in_middle');
     $termPrefix = $leftAnchored ? '' : '%';
+    $expressions = [];
 
     foreach ($searchFields as $searchField) {
         switch ($searchField['type']) {
