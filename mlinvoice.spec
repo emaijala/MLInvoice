@@ -1,5 +1,5 @@
 Name:		mlinvoice
-Version:	2.4.2
+Version:	2.5.0
 Release:	1%{?dist}
 Summary:	MLInvoice - Web application to create Finnish invoices
 Group:		Applications/Internet
@@ -11,7 +11,7 @@ Obsoletes: vllasku
 
 BuildRequires:	httpd
 Requires:	httpd
-Requires:	php >= 8.1.0
+Requires:	php >= 8.2.0
 %if 0%{?el5}
 Requires:	php-pecl-json
 %endif
@@ -64,7 +64,9 @@ EOM
 %{_datadir}/%{name}
 
 %changelog
-* The 29 Jan 2026 Ere Maijala <ere@labs.fi> - 2.4.2
+* Sun 27 Dec 2026 Ere Maijala <ere@labs.fi> - 2.5.0
+- updated for version 2.5.0
+* Thu 29 Jan 2026 Ere Maijala <ere@labs.fi> - 2.4.2
 - updated for version 2.4.2
 * Sat 24 Jan 2026 Ere Maijala <ere@labs.fi> - 2.4.1
 - updated for version 2.4.1
