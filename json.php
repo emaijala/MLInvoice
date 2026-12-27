@@ -63,8 +63,6 @@ case 'get_print_template':
 case 'get_invoice_state':
 case 'get_invoice_type':
 case 'get_row_type':
-case 'get_print_template':
-case 'get_company':
 case 'get_session_type':
 case 'get_delivery_terms':
 case 'get_delivery_method':
@@ -74,7 +72,7 @@ case 'get_send_api_config':
     printJSONRecord(substr($strFunc, 4));
     break;
 case 'get_user':
-    printJSONRecord('users');
+    printJSONRecord('user');
     break;
 
 case 'put_company':
@@ -85,7 +83,6 @@ case 'put_print_template':
 case 'put_invoice_state':
 case 'put_invoice_type':
 case 'put_row_type':
-case 'put_print_template':
 case 'put_user':
 case 'put_session_type':
 case 'put_delivery_terms':
@@ -593,15 +590,19 @@ if (defined('_PROFILING_') && is_callable('xhprof_disable')) {
  */
 function printJSONRecord($table, $id = false, $warnings = null)
 {
+    $formConfig = getFormConfig($table, 'json', $id);
+    if (!sesAccessLevel($formConfig['accessLevels']) && !sesAdminAccess()) {
+        http_response_code(403);
+        return createResponse(['status' => 'error']);
+    }
+    $tableName = $formConfig['table'];
+
     if ($id === false) {
         $id = getPostOrQuery('id', '');
     }
     if ($id) {
-        if (substr($table, 0, 8) === '{prefix}') {
-            $table = substr($table, 8);
-        }
         $select = 'SELECT t.*';
-        $from = "FROM {prefix}$table t";
+        $from = "FROM $tableName t";
         $where = 'WHERE t.id=?';
 
         if ($table === 'invoice_row') {
@@ -614,7 +615,7 @@ function printJSONRecord($table, $id = false, $warnings = null)
         $rows = dbParamQuery($query, [$id]);
         if (!$rows) {
             http_response_code(404);
-            return;
+            return createResponse(['status' => 'not found']);
         }
         $row = $rows[0];
         $row = convertToApi($row, $table);
@@ -658,6 +659,12 @@ function printJSONRecord($table, $id = false, $warnings = null)
  */
 function printJSONRecords($table, $parentIdCol, $sort)
 {
+    $formConfig = getFormConfig($table, 'json');
+    if (!sesAccessLevel($formConfig['accessLevels']) && !sesAdminAccess()) {
+        http_response_code(403);
+        return;
+    }
+
     $select = 'SELECT t.*';
     $from = "FROM {prefix}$table t";
 
@@ -746,7 +753,8 @@ function convertToApi($row, $table)
         $parentId = $row['invoice_id'];
         break;
     case 'users':
-        unset($row['password']);
+        unset($row['passwd']);
+        unset($row['token']);
         $form = 'user';
         break;
     }
@@ -781,7 +789,7 @@ function convertFromApi($row, $table)
  * @param string $table         Table name
  * @param string $parentKeyName Parent ID column name
  *
- * @return void
+ * @return string
  */
 function saveJSONRecord($table, $parentKeyName)
 {
@@ -805,6 +813,11 @@ function saveJSONRecord($table, $parentKeyName)
     $new = $id ? false : true;
     unset($data['id']);
     $formConfig = getFormConfig($table, 'json', $id, $parentKeyName ? $data[$parentKeyName] : null);
+
+    if (!sesAccessLevel($formConfig['accessLevels']) && !sesAdminAccess()) {
+        http_response_code(403);
+        return;
+    }
 
     $onPrint = false;
     if (isset($data['onPrint'])) {
@@ -842,7 +855,7 @@ function saveJSONRecord($table, $parentKeyName)
     if ($new) {
         http_response_code(201);
     }
-    printJSONRecord($formConfig['table'], $id, $warnings);
+    printJSONRecord($table, $id, $warnings);
 }
 
 /**
@@ -850,19 +863,27 @@ function saveJSONRecord($table, $parentKeyName)
  *
  * @param string $table Table name
  *
- * @return void
+ * @return string
  */
 function deleteJSONRecord($table)
 {
     if (!sesWriteAccess()) {
         http_response_code(403);
-        return;
+        return createResponse(['status' => 'error']);
+    }
+
+    $formConfig = getFormConfig($table, 'json');
+    $table = $formConfig['table'];
+
+    if (!sesAccessLevel($formConfig['accessLevels']) && !sesAdminAccess()) {
+        http_response_code(403);
+        return createResponse(['status' => 'error']);
     }
 
     $ids = getPostOrQuery('id', '');
     if ($ids) {
         foreach ((array)$ids as $id) {
-            deleteRecord("{prefix}$table", $id);
+            deleteRecord($table, $id);
         }
         header('Content-Type: application/json');
         echo createResponse(['status' => 'ok']);
@@ -872,23 +893,28 @@ function deleteJSONRecord($table)
 /**
  * Update multiple rows
  *
- * @return void
+ * @return string
  */
 function updateMultipleRows()
 {
     if (!sesWriteAccess()) {
         http_response_code(403);
-        return;
+        return createResponse(['status' => 'error']);
     }
 
     $request = json_decode(file_get_contents('php://input'), true);
     if (!$request) {
         http_response_code(400);
-        return;
+        return createResponse(['status' => 'error']);
     }
 
     $strForm = $request['table'];
     $formConfig = getFormConfig($strForm, 'json', null, $request['parentId']);
+
+    if (!sesAccessLevel($formConfig['accessLevels']) && !sesAdminAccess()) {
+        http_response_code(403);
+        return;
+    }
 
     $warnings = '';
     foreach ($request['ids'] as $id) {
@@ -915,7 +941,7 @@ function updateMultipleRows()
 /**
  * Update row order based on POST data
  *
- * @return void
+ * @return string
  */
 function updateRowOrder()
 {
@@ -930,9 +956,16 @@ function updateRowOrder()
         return;
     }
 
+    $formConfig = getFormConfig($request['table'], 'json', null, $request['parentId']);
+
+    if (!sesAccessLevel($formConfig['accessLevels']) && !sesAdminAccess()) {
+        http_response_code(403);
+        return;
+    }
+
     foreach ($request['order'] as $id => $orderNo) {
         dbParamQuery(
-            "UPDATE {prefix}{$request['table']} SET order_no=? WHERE id=?",
+            "UPDATE {$formConfig['table']} SET order_no=? WHERE id=?",
             [$orderNo, $id]
         );
     }
@@ -973,7 +1006,7 @@ function getInvoiceListTotal(array $query, ?int $searchId = null): array
  * @param int    $change    Change in balance
  * @param string $desc      Change description
  *
- * @return void
+ * @return string
  */
 function updateStockBalance($productId, $change, $desc)
 {

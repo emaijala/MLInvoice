@@ -93,6 +93,7 @@ MLInvoice.addModule('Form', function mlinvoiceForm() {
     _updateSendApiButtons();
     _setupPrintButtons();
     _setupLinkedInvoiceDropdown();
+    $('#form').addClass('initialized');
   }
 
   function setupMarkdownEditor() {

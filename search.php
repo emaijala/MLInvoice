@@ -141,7 +141,7 @@ class Search
                     foreach ($group['fields'] as &$groupField) {
                         if ($groupField['value'] && $field['name'] === $groupField['name']) {
                             $groupField['value_text']
-                                = getSearchListSelectedValue($field['listquery'], $groupField['value'], false);
+                                = getSearchListSelectedValue($field['listquery'], $groupField['value']);
                         }
                     }
                     unset($groupField);
@@ -485,6 +485,7 @@ class Search
             'operator' => $request['s_op'] ?? 'AND',
             'groups' => []
         ];
+
         for ($group = 1; $group < 100; $group++) {
             $groupOperator = $request["s_op$group"] ?? 'AND';
             $searchGroup = [
@@ -492,7 +493,7 @@ class Search
                 'fields' => []
             ];
             foreach ($request["s_field$group"] ?? [] as $i => $value) {
-                if (!($name = $request["s_type$group"][$i] ?? null)) {
+                if (!($name = $this->sanitizeFieldName($request["s_type$group"][$i] ?? ''))) {
                     continue;
                 }
                 $comparison = $request["s_cmp$group"][$i] ?? 'eq';
@@ -534,6 +535,8 @@ class Search
         $boolean = '';
         $fields = [];
         $query = urldecode($query);
+        $field = '';
+        $term = '';
         while (extractSearchTerm($query, $field, $operator, $term, $nextBool)) {
             if ('tags' === $field) {
                 $fields[] = [
@@ -557,7 +560,7 @@ class Search
                     'NOT LIKE' => 'ne',
                 ];
                 $fields[] = [
-                    'name' => $field,
+                    'name' => $this->sanitizeFieldName($field),
                     'value' => str_replace("%-", "%", $term),
                     'comparison' => $comparisons[$operator] ?? 'eq'
                 ];
@@ -734,7 +737,7 @@ class Search
                     $value = dateConvDBDate2Date(dateConvYmd2DBDate($value ?: date('Y-m-d')));
                     break;
                 case 'SEARCHLIST':
-                    $value = "'" . trim(getSearchListSelectedValue($fieldConfig['listquery'], $value, false)) . "'";
+                    $value = "'" . trim(getSearchListSelectedValue($fieldConfig['listquery'], $value)) . "'";
                     break;
                 case 'SELECT':
                     $value = "'" . Translator::translate($fieldConfig['options'][$value] ?? '??') . "'";
@@ -829,5 +832,17 @@ class Search
             },
             $fields
         );
+    }
+
+    /**
+     * Sanitize a field name for safe SQL.
+     *
+     * @param string $name Field name
+     *
+     * @return string
+     */
+    protected function sanitizeFieldName(string $name): string
+    {
+        return preg_match('/^\w+(\.\w+)?$/', $name) ? $name : '';
     }
 }

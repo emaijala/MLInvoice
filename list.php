@@ -728,7 +728,7 @@ function createJSONList(
  * @param array  $query    Query terms
  * @param int    $searchId Search ID
  *
- * @return QueryBuilder
+ * @return array
  */
 function createListQuery($strFunc, $strList, $startRow, $rowCount, $sort,
     $filter, array $query, ?int $searchId = null
@@ -934,6 +934,7 @@ function getFilterExpressions(QueryBuilder $qb, array $searchFields, string $ter
 {
     $leftAnchored = !getSetting('dynamic_select_search_in_middle');
     $termPrefix = $leftAnchored ? '' : '%';
+    $expressions = [];
 
     foreach ($searchFields as $searchField) {
         switch ($searchField['type']) {

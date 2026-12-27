@@ -89,6 +89,7 @@ class Invoice
         $I->click('.attachment-send');
         $I->waitForElement('.toast');
         $I->reloadPage();
+        $I->waitForElement('form.initialized');
         $I->click('#attachments-button');
         $I->seeInField('.attachment-name', $description);
         $I->click('#attachments-button');

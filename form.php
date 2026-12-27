@@ -462,7 +462,7 @@ $(document).ready(function() {
     $mainFormConfig = [
         'type' => $formConfig['type'],
         'id' => $intKeyValue,
-        'readOnly' => $formConfig['readOnly']
+        'readOnly' => $formConfig['readOnly'] || !sesWriteAccess()
     ];
     foreach ($formConfig['fields'] as $field) {
         $new = [
@@ -868,8 +868,7 @@ function createIForm($mainFormConfig, $formConfig, $elem, $intKeyValue, $newReco
                 <?php
             }
         }
-    }
-    ?>
+        ?>
           </tr>
           </tbody>
                         </table>
@@ -896,8 +895,8 @@ function createIForm($mainFormConfig, $formConfig, $elem, $intKeyValue, $newReco
         </div>
     </div>
 </div>
-
-    <?php
+        <?php
+    }
 }
 
 /**
